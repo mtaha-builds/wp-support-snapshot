@@ -1,3 +1,10 @@
+<p align="center">
+  <img
+    src="assets/images/wp-support-snapshot-banner.png"
+    alt="WP Support Snapshot - WordPress diagnostics for developers"
+    width="100%"
+  >
+</p>
 # WP Support Snapshot
 
 ### Privacy-conscious WordPress diagnostic reports for developers.
