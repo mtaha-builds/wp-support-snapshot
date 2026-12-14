@@ -1,11 +1,14 @@
 
 <?php
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
 /**
- * Calculates a site health score from diagnostic results.
+ * Calculates a configuration score from diagnostic results.
+ *
+ * This is a project-defined indicator, not a formal security rating.
  */
 class WPSS_Health_Score {
 
@@ -18,20 +21,66 @@ class WPSS_Health_Score {
     public static function calculate( $report ) {
 
         $score = 100;
+        $processed = array();
+
+        /*
+         * Project-defined deductions for known findings.
+         */
+        $deductions = array(
+            'HTTPS'                  => 10,
+            'WordPress Debug Mode'   => 10,
+            'Debug Display'          => 15,
+            'PHP Error Display'      => 15,
+            'PHP Compatibility'     => 15,
+            'WordPress Compatibility' => 15,
+        );
+
+        if ( ! is_array( $report ) ) {
+            $report = array();
+        }
 
         foreach ( $report as $item ) {
 
             if (
-                ! isset( $item['status'] ) ||
+                ! is_array( $item ) ||
+                ! isset( $item['label'], $item['status'] ) ||
+                ! is_string( $item['label'] ) ||
                 ! is_string( $item['status'] )
             ) {
                 continue;
             }
 
-            if ( 'error' === $item['status'] ) {
-                $score -= 20;
-            } elseif ( 'warning' === $item['status'] ) {
-                $score -= 10;
+            $label  = $item['label'];
+            $status = $item['status'];
+
+            /*
+             * Avoid counting the same diagnostic more than once.
+             */
+            if ( isset( $processed[ $label ] ) ) {
+                continue;
+            }
+
+            $processed[ $label ] = true;
+
+            /*
+             * Good and informational checks do not reduce the score.
+             */
+            if ( 'good' === $status || 'info' === $status ) {
+                continue;
+            }
+
+            if ( 'error' === $status ) {
+
+                $score -= isset( $deductions[ $label ] )
+                    ? max( 20, $deductions[ $label ] )
+                    : 20;
+
+            } elseif ( 'warning' === $status ) {
+
+                $score -= isset( $deductions[ $label ] )
+                    ? $deductions[ $label ]
+                    : 5;
+
             }
         }
 
