@@ -26,14 +26,28 @@ class WPSS_Summary {
             'info'    => 0,
         );
 
+        // Return zero counts if the report is invalid.
+        if ( ! is_array( $report ) ) {
+            return $counts;
+        }
+
         foreach ( $report as $item ) {
 
-            if ( ! isset( $item['status'] ) ) {
+            // Ignore malformed diagnostic entries.
+            if ( ! is_array( $item ) ) {
+                continue;
+            }
+
+            if (
+                ! isset( $item['status'] )
+                || ! is_string( $item['status'] )
+            ) {
                 continue;
             }
 
             $status = $item['status'];
 
+            // Count only recognized diagnostic statuses.
             if ( ! isset( $counts[ $status ] ) || 'total' === $status ) {
                 continue;
             }
