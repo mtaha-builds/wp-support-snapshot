@@ -98,7 +98,24 @@ function wpss_render_dashboard() {
                 </p>
             </div>
         </div>
+<div class="wpss-health-score">
+    <div class="wpss-health-score-content">
+        <span class="wpss-health-score-label">Overall Site Health</span>
 
+        <div class="wpss-health-score-value">
+            <?php echo esc_html( $health_score['score'] ); ?>
+            <span>/ 100</span>
+        </div>
+
+        <span class="wpss-health-score-rating">
+            <?php echo esc_html( $health_score['rating'] ); ?>
+        </span>
+    </div>
+</div>
+
+<h2>Site Overview</h2>
+
+<div class="wpss-summary-grid">
         <h2>Site Overview</h2>
 
         <div class="wpss-summary-grid">
