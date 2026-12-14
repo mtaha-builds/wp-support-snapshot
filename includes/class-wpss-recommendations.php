@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Generates recommendations from diagnostic results.
+ * Generates prioritized recommendations from diagnostic results.
  */
 class WPSS_Recommendations {
 
@@ -32,16 +32,26 @@ class WPSS_Recommendations {
             $label  = $item['label'];
             $status = $item['status'];
 
-            if ( 'good' === $status ) {
-                $recommendations[] = array(
-                    'diagnostic'      => $label,
-                    'status'          => $status,
-                    'recommendation'  => 'No action required based on this check.',
-                );
+            $priority = 'low';
+            $message  = 'Review this result if further investigation is needed.';
 
-                continue;
+            if ( 'good' === $status ) {
+
+                $message = 'No action required based on this check.';
+
+            } elseif ( 'error' === $status ) {
+
+                $priority = 'high';
+                $message  = 'Investigate and resolve this issue as soon as possible.';
+
+            } elseif ( 'warning' === $status ) {
+
+                $priority = 'medium';
+                $message  = 'Review this configuration and take corrective action where appropriate.';
+
             }
 
+            // Provide specific guidance for known diagnostics.
             if ( 'HTTPS' === $label && 'warning' === $status ) {
                 $message = 'Configure a valid SSL certificate and enable HTTPS.';
             } elseif ( 'WordPress Debug Mode' === $label && 'warning' === $status ) {
@@ -50,18 +60,29 @@ class WPSS_Recommendations {
                 $message = 'Review the hosting environment and upgrade to a PHP version supported by WordPress and your installed software.';
             } elseif ( 'WordPress Compatibility' === $label && 'warning' === $status ) {
                 $message = 'Review the WordPress version and plan an update after checking theme and plugin compatibility.';
-            } else {
-                $message = isset( $item['message'] ) && is_string( $item['message'] )
-                    ? $item['message']
-                    : 'Review this diagnostic result and investigate if necessary.';
             }
 
             $recommendations[] = array(
                 'diagnostic'     => $label,
                 'status'         => $status,
+                'priority'       => $priority,
                 'recommendation' => $message,
             );
         }
+
+        // Display highest-priority recommendations first.
+        $priority_order = array(
+            'high'   => 1,
+            'medium' => 2,
+            'low'    => 3,
+        );
+
+        usort(
+            $recommendations,
+            function ( $a, $b ) use ( $priority_order ) {
+                return $priority_order[ $a['priority'] ] <=> $priority_order[ $b['priority'] ];
+            }
+        );
 
         return $recommendations;
     }
