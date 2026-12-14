@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-security.php';
 
 /**
  * Register the admin menu.
@@ -46,7 +47,8 @@ function wpss_render_dashboard() {
 
     $report = array_merge(
     WPSS_Diagnostics::get_report(),
-    WPSS_Compatibility::get_report()
+    WPSS_Compatibility::get_report(),
+    WPSS_Security::get_report()
 );
     ?>
 
