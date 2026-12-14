@@ -22,6 +22,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-security.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-export.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-summary.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-recommendations.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-health-score.php';
 
 /**
  * Register the admin menu.
@@ -83,6 +84,8 @@ function wpss_render_dashboard() {
     $summary = WPSS_Summary::get_counts( $report );
 
     $recommendations = WPSS_Recommendations::get_recommendations( $report );
+
+    $health_score = WPSS_Health_Score::calculate( $report );
     ?>
 
     <div class="wrap wpss-dashboard">
