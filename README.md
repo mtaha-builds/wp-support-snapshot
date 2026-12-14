@@ -4,13 +4,13 @@
 
 Understand a WordPress site's configuration, identify potential issues, and generate a structured diagnostic report — all from your WordPress dashboard.
 
-\<p align="center">
-&#x20; \<a href="[https://github.com/mtaha-builds/wp-support-snapshot](https://github.com/mtaha-builds/wp-support-snapshot)">
-&#x20;   \<img src="[https://img.shields.io/badge/Project-WP%20Support%20Snapshot-2271b1?style=for-the-badge](https://img.shields.io/badge/Project-WP%20Support%20Snapshot-2271b1?style=for-the-badge)" alt="WP Support Snapshot">
-&#x20; \</a>
-&#x20; \<img src="[https://img.shields.io/badge/Version-1.0.1-blue?style=for-the-badge](https://img.shields.io/badge/Version-1.0.1-blue?style=for-the-badge)" alt="Version 1.0.1">
-&#x20; \<img src="[https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge](https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge)" alt="GPL-3.0 License">
-\</p>
+<p align="center">
+  <a href="https://github.com/mtaha-builds/wp-support-snapshot">
+    <img src="https://img.shields.io/badge/Project-WP%20Support%20Snapshot-2271b1?style=for-the-badge" alt="WP Support Snapshot">
+  </a>
+  <img src="https://img.shields.io/badge/Version-1.0.1-blue?style=for-the-badge" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge" alt="GPL-3.0 License">
+</p>
 
 ---
 
@@ -24,25 +24,25 @@ The goal is simple: make WordPress troubleshooting more organized and easier to 
 
 ## Features
 
-| Feature                 | Description                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| Environment Diagnostics | Review WordPress, PHP, theme, and plugin information.                         |
-| Compatibility Checks    | Identify PHP version recommendations and WordPress compatibility information. |
-| Security Configuration  | Review important debugging and administrative security settings.              |
-| Configuration Score     | Get an indicative score based on selected diagnostic findings.                |
-| Recommended Actions     | See suggested actions for issues identified by the plugin.                    |
-| JSON Export             | Export diagnostic results as a structured JSON report.                        |
-| Admin Dashboard         | Review results in one organized WordPress dashboard.                          |
+| Feature | Description |
+|---|---|
+| Environment Diagnostics | Review WordPress, PHP, theme, and plugin information. |
+| Compatibility Checks | Identify PHP version recommendations and WordPress compatibility information. |
+| Security Configuration | Review important debugging and administrative security settings. |
+| Configuration Score | Get an indicative score based on selected diagnostic findings. |
+| Recommended Actions | See suggested actions for issues identified by the plugin. |
+| JSON Export | Export diagnostic results as a structured JSON report. |
+| Admin Dashboard | Review results in one organized WordPress dashboard. |
 
 ## Dashboard Preview
 
-> Screenshots coming soon.
+*Screenshots coming soon.*
 
-\<!-- Add a real dashboard screenshot here when available:
-\<p align="center">
-&#x20; \<img src="assets/images/dashboard-preview\.png" alt="WP Support Snapshot dashboard" width="900">
-\</p>
-\-->
+<!-- Add a real dashboard screenshot here when available:
+<p align="center">
+  <img src="assets/images/dashboard-preview.png" alt="WP Support Snapshot dashboard" width="900">
+</p>
+-->
 
 ## Installation
 
@@ -108,4 +108,8 @@ See [LICENSE](LICENSE) for details.
 
 ---
 
-\<p align="center">   \<strong>Built for WordPress developers.\</strong>   \<br>   \<a href="[https://github.com/mtaha-builds/wp-support-snapshot](https://github.com/mtaha-builds/wp-support-snapshot)">Explore WP Support Snapshot on GitHub\</a> \</p>
+<p align="center">
+  <strong>Built for WordPress developers.</strong>
+  <br>
+  <a href="https://github.com/mtaha-builds/wp-support-snapshot">Explore WP Support Snapshot on GitHub</a>
+</p>
