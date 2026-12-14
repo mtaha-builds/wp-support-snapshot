@@ -1,0 +1,107 @@
+
+/* WP Support Snapshot - Admin Dashboard */
+
+.wpss-dashboard {
+    max-width: 1200px;
+}
+
+.wpss-dashboard h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+.wpss-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 30px;
+}
+
+.wpss-summary-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.wpss-summary-card h3 {
+    margin: 0 0 12px;
+    color: #646970;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wpss-summary-card .wpss-summary-number {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.wpss-status,
+.wpss-priority {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.wpss-status-good {
+    color: #176b35;
+    background: #edfaef;
+}
+
+.wpss-status-warning {
+    color: #8a4b08;
+    background: #fff5e5;
+}
+
+.wpss-status-error {
+    color: #b32d2e;
+    background: #fcf0f1;
+}
+
+.wpss-status-info {
+    color: #135e96;
+    background: #e5f5fa;
+}
+
+.wpss-priority-high {
+    color: #b32d2e;
+    background: #fcf0f1;
+}
+
+.wpss-priority-medium {
+    color: #8a4b08;
+    background: #fff5e5;
+}
+
+.wpss-priority-low {
+    color: #50575e;
+    background: #f0f0f1;
+}
+
+.wpss-dashboard .widefat {
+    margin-bottom: 25px;
+}
+
+.wpss-dashboard .widefat th {
+    font-weight: 600;
+}
+
+@media screen and (max-width: 782px) {
+    .wpss-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .wpss-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
