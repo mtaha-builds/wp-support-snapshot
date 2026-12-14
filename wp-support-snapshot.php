@@ -20,6 +20,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php'
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-security.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-export.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-summary.php';
 
 /**
  * Register the admin menu.
@@ -59,6 +60,9 @@ function wpss_render_dashboard() {
         WPSS_Compatibility::get_report(),
         WPSS_Security::get_report()
     );
+
+    // Calculate diagnostic summary counts.
+    $summary = WPSS_Summary::get_counts( $report );
     ?>
 
     <div class="wrap">
@@ -68,6 +72,33 @@ function wpss_render_dashboard() {
         <p>
             WordPress environment and configuration diagnostic report.
         </p>
+
+        <h2>Diagnostic Summary</h2>
+
+        <table class="widefat striped">
+            <tbody>
+                <tr>
+                    <th>Total Checks</th>
+                    <td><?php echo esc_html( $summary['total'] ); ?></td>
+                </tr>
+                <tr>
+                    <th>Good</th>
+                    <td><?php echo esc_html( $summary['good'] ); ?></td>
+                </tr>
+                <tr>
+                    <th>Warnings</th>
+                    <td><?php echo esc_html( $summary['warning'] ); ?></td>
+                </tr>
+                <tr>
+                    <th>Errors</th>
+                    <td><?php echo esc_html( $summary['error'] ); ?></td>
+                </tr>
+                <tr>
+                    <th>Information</th>
+                    <td><?php echo esc_html( $summary['info'] ); ?></td>
+                </tr>
+            </tbody>
+        </table>
 
         <h2>Diagnostic Results</h2>
 
