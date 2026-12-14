@@ -107,7 +107,7 @@ function wpss_render_dashboard() {
             <span>/ 100</span>
         </div>
 
-        <span class="wpss-health-score-rating">
+        <span class="wpss-health-score-rating wpss-health-<?php echo esc_attr( strtolower( str_replace( ' ', '-', $health_score['rating'] ) ) ); ?>">
             <?php echo esc_html( $health_score['rating'] ); ?>
         </span>
     </div>
