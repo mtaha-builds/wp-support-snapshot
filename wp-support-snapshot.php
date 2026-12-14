@@ -159,6 +159,7 @@ function wpss_render_dashboard() {
                 <tr>
                     <th>Diagnostic</th>
                     <th>Status</th>
+                    <th>Priority</th>
                     <th>Recommended Action</th>
                 </tr>
             </thead>
@@ -174,6 +175,10 @@ function wpss_render_dashboard() {
 
                         <td>
                             <?php echo esc_html( ucfirst( $recommendation['status'] ) ); ?>
+                        </td>
+
+                        <td>
+                            <?php echo esc_html( ucfirst( $recommendation['priority'] ) ); ?>
                         </td>
 
                         <td>
