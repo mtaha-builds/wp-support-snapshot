@@ -21,30 +21,78 @@ class WPSS_Diagnostics {
 
         $plugins = get_plugins();
 
-        $active_plugins = (array) get_option(
+        if ( ! is_array( $plugins ) ) {
+            $plugins = array();
+        }
+
+        $active_plugins = get_option(
             'active_plugins',
             array()
         );
 
+        if ( ! is_array( $active_plugins ) ) {
+            $active_plugins = array();
+        }
+
         $network_plugins = array();
 
         if ( is_multisite() ) {
-            $network_plugins = (array) get_site_option(
+            $network_plugins = get_site_option(
                 'active_sitewide_plugins',
                 array()
             );
+
+            if ( ! is_array( $network_plugins ) ) {
+                $network_plugins = array();
+            }
         }
 
-        $all_active_plugins = array_unique(
+        // Combine site-active and network-active plugin file paths.
+        $active_plugin_files = array_unique(
             array_merge(
-                $active_plugins,
-                array_keys( $network_plugins )
+                array_filter( $active_plugins, 'is_string' ),
+                array_filter( array_keys( $network_plugins ), 'is_string' )
             )
+        );
+
+        // Count only active plugins that actually exist in the plugins directory.
+        $installed_active_plugins = array_intersect(
+            $active_plugin_files,
+            array_keys( $plugins )
         );
 
         $theme = wp_get_theme();
 
-        $https_enabled = is_ssl();
+        $theme_name = 'Unknown';
+        $theme_version = 'Unknown';
+
+        if (
+            is_object( $theme )
+            && method_exists( $theme, 'get' )
+        ) {
+            $theme_name = $theme->get( 'Name' ) ?: 'Unknown';
+            $theme_version = $theme->get( 'Version' ) ?: 'Unknown';
+        }
+
+        // Check the configured home and WordPress installation URLs.
+        if ( function_exists( 'wp_is_using_https' ) ) {
+            $https_enabled = wp_is_using_https();
+        } else {
+            $home_scheme = wp_parse_url(
+                home_url(),
+                PHP_URL_SCHEME
+            );
+
+            $site_scheme = wp_parse_url(
+                site_url(),
+                PHP_URL_SCHEME
+            );
+
+            $https_enabled = (
+                'https' === $home_scheme
+                && 'https' === $site_scheme
+            );
+        }
 
         $debug_enabled = defined( 'WP_DEBUG' ) && WP_DEBUG;
 
@@ -65,8 +113,8 @@ class WPSS_Diagnostics {
             : 'WordPress debug mode is disabled.';
 
         $https_message = $https_enabled
-            ? 'The current request is detected as HTTPS.'
-            : 'The current request is not detected as HTTPS. Reverse proxies may affect this result.';
+            ? 'Both the WordPress home URL and installation URL use HTTPS.'
+            : 'One or both WordPress URLs do not use HTTPS. Review the site URL configuration and SSL setup.';
 
         return array(
 
@@ -93,14 +141,14 @@ class WPSS_Diagnostics {
 
             array(
                 'label'   => 'Active Theme',
-                'value'   => $theme->get( 'Name' ) ?: 'Unknown',
+                'value'   => $theme_name,
                 'status'  => 'info',
                 'message' => 'Currently active WordPress theme.',
             ),
 
             array(
                 'label'   => 'Theme Version',
-                'value'   => $theme->get( 'Version' ) ?: 'Unknown',
+                'value'   => $theme_version,
                 'status'  => 'info',
                 'message' => 'Version reported by the active theme.',
             ),
@@ -114,9 +162,9 @@ class WPSS_Diagnostics {
 
             array(
                 'label'   => 'Active Plugins',
-                'value'   => count( $all_active_plugins ),
+                'value'   => count( $installed_active_plugins ),
                 'status'  => 'info',
-                'message' => 'Active plugins, including network-activated plugins on multisite.',
+                'message' => 'Installed active plugins, including network-activated plugins on multisite.',
             ),
 
             array(
