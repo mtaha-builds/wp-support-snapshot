@@ -5,6 +5,7 @@
     width="100%"
   >
 </p>
+
 # WP Support Snapshot
 
 ### Privacy-conscious WordPress diagnostic reports for developers.
