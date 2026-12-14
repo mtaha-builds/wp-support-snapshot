@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Load the diagnostic engine.
  */
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.php';
 
 /**
  * Register the admin menu.
@@ -43,7 +44,10 @@ function wpss_render_dashboard() {
         return;
     }
 
-    $report = WPSS_Diagnostics::get_report();
+    $report = array_merge(
+    WPSS_Diagnostics::get_report(),
+    WPSS_Compatibility::get_report()
+);
     ?>
 
     <div class="wrap">
