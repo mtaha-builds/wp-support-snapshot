@@ -260,3 +260,61 @@
         padding: 18px;
     }
 }
+
+/* Overall Site Health Score */
+.wpss-health-score {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-left: 5px solid #2271b1;
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 20px 0 28px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.wpss-health-score-content {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.wpss-health-score-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #50575e;
+    width: 100%;
+}
+
+.wpss-health-score-value {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    color: #1d2327;
+}
+
+.wpss-health-score-value span {
+    font-size: 18px;
+    font-weight: 400;
+    color: #646970;
+}
+
+.wpss-health-score-rating {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #e7f3ec;
+    color: #146c43;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media screen and (max-width: 600px) {
+    .wpss-health-score {
+        padding: 18px;
+    }
+
+    .wpss-health-score-value {
+        font-size: 34px;
+    }
+}
