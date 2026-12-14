@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-security.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-export.php';
 
 /**
  * Register the admin menu.
@@ -35,6 +36,14 @@ function wpss_register_admin_menu() {
     );
 }
 add_action( 'admin_menu', 'wpss_register_admin_menu' );
+
+/**
+ * Register the secure report export action.
+ */
+add_action(
+    'admin_post_wpss_export_report',
+    array( 'WPSS_Export', 'handle_request' )
+);
 
 /**
  * Render the diagnostic dashboard.
@@ -106,6 +115,35 @@ function wpss_render_dashboard() {
             </tbody>
 
         </table>
+
+        <hr>
+
+        <h2>Export Diagnostic Report</h2>
+
+        <p>
+            Download a JSON report containing the collected diagnostic
+            information. Sensitive credentials and arbitrary website
+            options are not included.
+        </p>
+
+        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+
+            <input
+                type="hidden"
+                name="action"
+                value="wpss_export_report"
+            >
+
+            <?php wp_nonce_field( 'wpss_export_report' ); ?>
+
+            <?php submit_button(
+                'Download Diagnostic Report',
+                'primary',
+                'submit',
+                false
+            ); ?>
+
+        </form>
 
         <p>
             <em>
