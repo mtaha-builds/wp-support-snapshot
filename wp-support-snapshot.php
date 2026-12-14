@@ -2,7 +2,7 @@
 <?php
 /**
  * Plugin Name: WP Support Snapshot
- * Description: Privacy-first WordPress diagnostic reports for developers.
+ * Description: Privacy-conscious WordPress diagnostic reports for developers.
  * Version: 1.0.1
  * Author: Muhammad Taha
  * License: GPL-3.0-or-later
@@ -42,6 +42,8 @@ add_action( 'admin_menu', 'wpss_register_admin_menu' );
 
 /**
  * Load dashboard styles.
+ *
+ * @param string $hook Current admin page hook.
  */
 function wpss_enqueue_admin_styles( $hook ) {
 
@@ -49,11 +51,16 @@ function wpss_enqueue_admin_styles( $hook ) {
         return;
     }
 
+    $plugin_data = get_file_data(
+        __FILE__,
+        array( 'Version' => 'Version' )
+    );
+
     wp_enqueue_style(
         'wpss-admin',
         plugin_dir_url( __FILE__ ) . 'assets/css/admin.css',
         array(),
-        '1.0.1'
+        $plugin_data['Version']
     );
 }
 add_action( 'admin_enqueue_scripts', 'wpss_enqueue_admin_styles' );
@@ -86,6 +93,18 @@ function wpss_render_dashboard() {
     $recommendations = WPSS_Recommendations::get_recommendations( $report );
 
     $health_score = WPSS_Health_Score::calculate( $report );
+
+    if (
+        ! is_array( $health_score )
+        || ! isset( $health_score['score'], $health_score['rating'] )
+    ) {
+        $health_score = array(
+            'score'  => 0,
+            'rating' => 'Unavailable',
+        );
+    }
+
+    $score = max( 0, min( 100, absint( $health_score['score'] ) ) );
     ?>
 
     <div class="wrap wpss-dashboard">
@@ -103,24 +122,36 @@ function wpss_render_dashboard() {
             <div class="wpss-health-score-content">
 
                 <span class="wpss-health-score-label">
-                    Overall Site Health
+                    Configuration Score
                 </span>
 
                 <div class="wpss-health-score-value">
-                    <?php echo esc_html( $health_score['score'] ); ?>
+                    <?php echo esc_html( $score ); ?>
                     <span>/ 100</span>
                 </div>
 
-                <span class="wpss-health-score-rating wpss-health-<?php echo esc_attr( strtolower( str_replace( ' ', '-', $health_score['rating'] ) ) ); ?>">
+                <span class="wpss-health-score-rating">
                     <?php echo esc_html( $health_score['rating'] ); ?>
                 </span>
 
-                <div class="wpss-health-score-bar">
+                <div
+                    class="wpss-health-score-bar"
+                    role="progressbar"
+                    aria-label="Configuration score"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="<?php echo esc_attr( $score ); ?>"
+                >
                     <div
                         class="wpss-health-score-progress"
-                        style="width: <?php echo esc_attr( $health_score['score'] ); ?>%;"
+                        style="width: <?php echo esc_attr( $score ); ?>%;"
                     ></div>
                 </div>
+
+                <p class="description">
+                    This is an indicative configuration score, not a complete
+                    security assessment.
+                </p>
 
             </div>
         </div>
@@ -184,41 +215,40 @@ function wpss_render_dashboard() {
                 <?php foreach ( $report as $item ) : ?>
 
                     <?php
-                    $status_class = 'wpss-status-info';
-
-                    if ( 'good' === $item['status'] ) {
-                        $status_class = 'wpss-status-good';
-                    } elseif ( 'warning' === $item['status'] ) {
-                        $status_class = 'wpss-status-warning';
-                    } elseif ( 'error' === $item['status'] ) {
-                        $status_class = 'wpss-status-error';
+                    if (
+                        ! is_array( $item )
+                        || ! isset( $item['label'], $item['value'], $item['status'] )
+                    ) {
+                        continue;
                     }
+
+                    $label  = is_scalar( $item['label'] ) ? (string) $item['label'] : 'Unknown';
+                    $value  = is_scalar( $item['value'] ) ? (string) $item['value'] : 'Unknown';
+                    $status = is_string( $item['status'] ) ? $item['status'] : 'info';
+
+                    if ( ! in_array( $status, array( 'good', 'warning', 'error', 'info' ), true ) ) {
+                        $status = 'info';
+                    }
+
+                    $status_class = 'wpss-status-' . $status;
+
+                    $message = isset( $item['message'] ) && is_scalar( $item['message'] )
+                        ? (string) $item['message']
+                        : 'Informational result.';
                     ?>
 
                     <tr>
-                        <td>
-                            <?php echo esc_html( $item['label'] ); ?>
-                        </td>
+                        <td><?php echo esc_html( $label ); ?></td>
 
-                        <td>
-                            <?php echo esc_html( $item['value'] ); ?>
-                        </td>
+                        <td><?php echo esc_html( $value ); ?></td>
 
                         <td>
                             <span class="wpss-status <?php echo esc_attr( $status_class ); ?>">
-                                <?php echo esc_html( ucfirst( $item['status'] ) ); ?>
+                                <?php echo esc_html( ucfirst( $status ) ); ?>
                             </span>
                         </td>
 
-                        <td>
-                            <?php
-                            echo esc_html(
-                                isset( $item['message'] )
-                                    ? $item['message']
-                                    : 'Informational result.'
-                            );
-                            ?>
-                        </td>
+                        <td><?php echo esc_html( $message ); ?></td>
                     </tr>
 
                 <?php endforeach; ?>
@@ -242,39 +272,63 @@ function wpss_render_dashboard() {
 
             <tbody>
 
-                <?php foreach ( $recommendations as $recommendation ) : ?>
-
-                    <?php
-                    $priority_class = 'wpss-priority-low';
-
-                    if ( 'high' === $recommendation['priority'] ) {
-                        $priority_class = 'wpss-priority-high';
-                    } elseif ( 'medium' === $recommendation['priority'] ) {
-                        $priority_class = 'wpss-priority-medium';
-                    }
-                    ?>
+                <?php if ( empty( $recommendations ) ) : ?>
 
                     <tr>
-                        <td>
-                            <?php echo esc_html( $recommendation['diagnostic'] ); ?>
-                        </td>
-
-                        <td>
-                            <?php echo esc_html( ucfirst( $recommendation['status'] ) ); ?>
-                        </td>
-
-                        <td>
-                            <span class="wpss-priority <?php echo esc_attr( $priority_class ); ?>">
-                                <?php echo esc_html( ucfirst( $recommendation['priority'] ) ); ?>
-                            </span>
-                        </td>
-
-                        <td>
-                            <?php echo esc_html( $recommendation['recommendation'] ); ?>
+                        <td colspan="4">
+                            No recommended actions at this time.
                         </td>
                     </tr>
 
-                <?php endforeach; ?>
+                <?php else : ?>
+
+                    <?php foreach ( $recommendations as $recommendation ) : ?>
+
+                        <?php
+                        if (
+                            ! is_array( $recommendation )
+                            || ! isset(
+                                $recommendation['diagnostic'],
+                                $recommendation['status'],
+                                $recommendation['priority'],
+                                $recommendation['recommendation']
+                            )
+                        ) {
+                            continue;
+                        }
+
+                        $priority = is_string( $recommendation['priority'] )
+                            ? $recommendation['priority']
+                            : 'low';
+
+                        $priority_class = in_array( $priority, array( 'high', 'medium', 'low' ), true )
+                            ? 'wpss-priority-' . $priority
+                            : 'wpss-priority-low';
+                        ?>
+
+                        <tr>
+                            <td>
+                                <?php echo esc_html( $recommendation['diagnostic'] ); ?>
+                            </td>
+
+                            <td>
+                                <?php echo esc_html( ucfirst( $recommendation['status'] ) ); ?>
+                            </td>
+
+                            <td>
+                                <span class="wpss-priority <?php echo esc_attr( $priority_class ); ?>">
+                                    <?php echo esc_html( ucfirst( $priority ) ); ?>
+                                </span>
+                            </td>
+
+                            <td>
+                                <?php echo esc_html( $recommendation['recommendation'] ); ?>
+                            </td>
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
 
             </tbody>
 
@@ -285,9 +339,8 @@ function wpss_render_dashboard() {
             <h2>Export Diagnostic Report</h2>
 
             <p>
-                Download a JSON report containing the collected diagnostic
-                information. Sensitive credentials and arbitrary website
-                options are not included.
+                Download a JSON report containing collected diagnostic
+                information. Review the report before sharing it.
             </p>
 
             <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -300,12 +353,14 @@ function wpss_render_dashboard() {
 
                 <?php wp_nonce_field( 'wpss_export_report' ); ?>
 
-                <?php submit_button(
+                <?php
+                submit_button(
                     'Download Diagnostic Report',
                     'primary',
                     'submit',
                     false
-                ); ?>
+                );
+                ?>
 
             </form>
 
