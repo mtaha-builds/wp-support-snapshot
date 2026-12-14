@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Load the diagnostic engine.
+ * Load diagnostic modules.
  */
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.php';
@@ -46,10 +46,10 @@ function wpss_render_dashboard() {
     }
 
     $report = array_merge(
-    WPSS_Diagnostics::get_report(),
-    WPSS_Compatibility::get_report(),
-    WPSS_Security::get_report()
-);
+        WPSS_Diagnostics::get_report(),
+        WPSS_Compatibility::get_report(),
+        WPSS_Security::get_report()
+    );
     ?>
 
     <div class="wrap">
@@ -57,10 +57,10 @@ function wpss_render_dashboard() {
         <h1>WP Support Snapshot</h1>
 
         <p>
-            WordPress environment diagnostic report.
+            WordPress environment and configuration diagnostic report.
         </p>
 
-        <h2>System Diagnostics</h2>
+        <h2>Diagnostic Results</h2>
 
         <table class="widefat striped">
 
@@ -69,6 +69,7 @@ function wpss_render_dashboard() {
                     <th>Diagnostic</th>
                     <th>Result</th>
                     <th>Status</th>
+                    <th>Details</th>
                 </tr>
             </thead>
 
@@ -88,6 +89,16 @@ function wpss_render_dashboard() {
                         <td>
                             <?php echo esc_html( ucfirst( $item['status'] ) ); ?>
                         </td>
+
+                        <td>
+                            <?php
+                            echo esc_html(
+                                isset( $item['message'] )
+                                    ? $item['message']
+                                    : 'Informational result.'
+                            );
+                            ?>
+                        </td>
                     </tr>
 
                 <?php endforeach; ?>
@@ -98,8 +109,8 @@ function wpss_render_dashboard() {
 
         <p>
             <em>
-                These results are informational and do not constitute
-                a complete security audit.
+                These checks provide configuration indicators and
+                do not constitute a complete security audit.
             </em>
         </p>
 
