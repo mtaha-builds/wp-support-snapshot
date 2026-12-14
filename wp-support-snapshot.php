@@ -21,6 +21,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-compatibility.ph
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-security.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-export.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-summary.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-recommendations.php';
 
 /**
  * Register the admin menu.
@@ -63,6 +64,9 @@ function wpss_render_dashboard() {
 
     // Calculate diagnostic summary counts.
     $summary = WPSS_Summary::get_counts( $report );
+
+    // Generate recommendations from diagnostic results.
+    $recommendations = WPSS_Recommendations::get_recommendations( $report );
     ?>
 
     <div class="wrap">
@@ -138,6 +142,42 @@ function wpss_render_dashboard() {
                                     : 'Informational result.'
                             );
                             ?>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+
+            </tbody>
+
+        </table>
+
+        <h2>Recommended Actions</h2>
+
+        <table class="widefat striped">
+
+            <thead>
+                <tr>
+                    <th>Diagnostic</th>
+                    <th>Status</th>
+                    <th>Recommended Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ( $recommendations as $recommendation ) : ?>
+
+                    <tr>
+                        <td>
+                            <?php echo esc_html( $recommendation['diagnostic'] ); ?>
+                        </td>
+
+                        <td>
+                            <?php echo esc_html( ucfirst( $recommendation['status'] ) ); ?>
+                        </td>
+
+                        <td>
+                            <?php echo esc_html( $recommendation['recommendation'] ); ?>
                         </td>
                     </tr>
 
