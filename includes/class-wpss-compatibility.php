@@ -20,19 +20,15 @@ class WPSS_Compatibility {
         $php_version = PHP_VERSION;
         $wp_version  = get_bloginfo( 'version' );
 
-        // Initial project baselines, not official compatibility guarantees.
-        $minimum_php = '8.0';
-        $minimum_wp  = '6.0';
+        /*
+         * Current WordPress recommended PHP baseline.
+         * This is a recommendation, not a universal minimum.
+         */
+        $recommended_php = '8.3';
 
-        $php_supported = version_compare(
+        $php_recommended = version_compare(
             $php_version,
-            $minimum_php,
-            '>='
-        );
-
-        $wp_supported = version_compare(
-            $wp_version,
-            $minimum_wp,
+            $recommended_php,
             '>='
         );
 
@@ -41,19 +37,17 @@ class WPSS_Compatibility {
             array(
                 'label'   => 'PHP Compatibility',
                 'value'   => $php_version,
-                'status'  => $php_supported ? 'good' : 'warning',
-                'message' => $php_supported
-                    ? 'Meets the configured PHP baseline.'
-                    : 'Below the configured PHP baseline.',
+                'status'  => $php_recommended ? 'good' : 'warning',
+                'message' => $php_recommended
+                    ? 'Meets the current WordPress recommended PHP baseline of 8.3 or newer. Theme and plugin compatibility should still be checked.'
+                    : 'Below the current WordPress recommended PHP baseline of 8.3. Review PHP support and security status before planning an upgrade.',
             ),
 
             array(
                 'label'   => 'WordPress Compatibility',
                 'value'   => $wp_version,
-                'status'  => $wp_supported ? 'good' : 'warning',
-                'message' => $wp_supported
-                    ? 'Meets the configured WordPress baseline.'
-                    : 'Below the configured WordPress baseline.',
+                'status'  => 'info',
+                'message' => 'WordPress version detected. Compatibility with PHP, themes, and plugins cannot be established from the WordPress version alone.',
             ),
 
         );
