@@ -14,25 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Get active plugins, including network-activated plugins.
+ * Load the diagnostic engine.
  */
-function wpss_get_active_plugins() {
-    $active_plugins = (array) get_option( 'active_plugins', array() );
-
-    if ( is_multisite() ) {
-        $network_plugins = (array) get_site_option(
-            'active_sitewide_plugins',
-            array()
-        );
-
-        $active_plugins = array_merge(
-            $active_plugins,
-            array_keys( $network_plugins )
-        );
-    }
-
-    return array_unique( $active_plugins );
-}
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpss-diagnostics.php';
 
 /**
  * Register the admin menu.
@@ -54,90 +38,65 @@ add_action( 'admin_menu', 'wpss_register_admin_menu' );
  * Render the diagnostic dashboard.
  */
 function wpss_render_dashboard() {
+
     if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
 
-    require_once ABSPATH . 'wp-admin/includes/plugin.php';
-
-    $theme          = wp_get_theme();
-    $plugins        = get_plugins();
-    $active_plugins = wpss_get_active_plugins();
+    $report = WPSS_Diagnostics::get_report();
     ?>
 
     <div class="wrap">
+
         <h1>WP Support Snapshot</h1>
 
         <p>
-            Basic website diagnostics for WordPress administrators.
+            WordPress environment diagnostic report.
         </p>
 
-        <h2>WordPress Environment</h2>
+        <h2>System Diagnostics</h2>
 
         <table class="widefat striped">
-            <tbody>
-                <tr>
-                    <th>WordPress Version</th>
-                    <td><?php echo esc_html( get_bloginfo( 'version' ) ); ?></td>
-                </tr>
 
-                <tr>
-                    <th>PHP Version</th>
-                    <td><?php echo esc_html( PHP_VERSION ); ?></td>
-                </tr>
-
-                <tr>
-                    <th>Active Theme</th>
-                    <td><?php echo esc_html( $theme->get( 'Name' ) ?: 'Unknown' ); ?></td>
-                </tr>
-
-                <tr>
-                    <th>Theme Version</th>
-                    <td><?php echo esc_html( $theme->get( 'Version' ) ?: 'Unknown' ); ?></td>
-                </tr>
-
-                <tr>
-                    <th>Active Plugins</th>
-                    <td><?php echo esc_html( count( $active_plugins ) ); ?></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h2>Installed Plugins</h2>
-
-        <table class="widefat striped">
             <thead>
                 <tr>
-                    <th>Plugin</th>
-                    <th>Version</th>
+                    <th>Diagnostic</th>
+                    <th>Result</th>
                     <th>Status</th>
                 </tr>
             </thead>
 
             <tbody>
-                <?php foreach ( $plugins as $plugin_file => $plugin_data ) : ?>
+
+                <?php foreach ( $report as $item ) : ?>
+
                     <tr>
                         <td>
-                            <?php echo esc_html( $plugin_data['Name'] ?? 'Unknown' ); ?>
+                            <?php echo esc_html( $item['label'] ); ?>
                         </td>
 
                         <td>
-                            <?php echo esc_html( $plugin_data['Version'] ?? 'Unknown' ); ?>
+                            <?php echo esc_html( $item['value'] ); ?>
                         </td>
 
                         <td>
-                            <?php
-                            echo esc_html(
-                                in_array( $plugin_file, $active_plugins, true )
-                                    ? 'Active'
-                                    : 'Inactive'
-                            );
-                            ?>
+                            <?php echo esc_html( ucfirst( $item['status'] ) ); ?>
                         </td>
                     </tr>
+
                 <?php endforeach; ?>
+
             </tbody>
+
         </table>
+
+        <p>
+            <em>
+                These results are informational and do not constitute
+                a complete security audit.
+            </em>
+        </p>
+
     </div>
 
     <?php
