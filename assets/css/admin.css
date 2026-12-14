@@ -1,107 +1,262 @@
 
-/* WP Support Snapshot - Admin Dashboard */
+/* =========================================
+   WP Support Snapshot - Admin Dashboard
+   ========================================= */
 
 .wpss-dashboard {
-    max-width: 1200px;
+    max-width: 1400px;
+    margin-top: 24px;
+    color: #1d2327;
 }
 
-.wpss-dashboard h2 {
-    margin-top: 30px;
-    margin-bottom: 15px;
-    font-size: 20px;
+/* Header */
+
+.wpss-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 32px;
+    margin: 20px 0 30px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
+
+.wpss-header h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #172033;
+}
+
+.wpss-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Section headings */
+
+.wpss-dashboard h2 {
+    margin: 32px 0 16px;
+    font-size: 19px;
+    font-weight: 650;
+    color: #172033;
+}
+
+/* Summary cards */
 
 .wpss-summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
-    margin: 20px 0 30px;
+    margin: 20px 0 32px;
 }
 
 .wpss-summary-card {
+    position: relative;
+    overflow: hidden;
+    padding: 22px;
     background: #fff;
-    border: 1px solid #dcdcde;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wpss-summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
 }
 
 .wpss-summary-card h3 {
-    margin: 0 0 12px;
-    color: #646970;
+    margin: 0 0 14px;
+    color: #64748b;
     font-size: 13px;
     font-weight: 600;
 }
 
 .wpss-summary-card .wpss-summary-number {
     margin: 0;
-    font-size: 30px;
+    color: #172033;
+    font-size: 32px;
     line-height: 1.2;
-    font-weight: 600;
-    color: #1d2327;
+    font-weight: 700;
 }
+
+/* Subtle card accents */
+
+.wpss-summary-card:nth-child(1) {
+    border-top: 3px solid #64748b;
+}
+
+.wpss-summary-card:nth-child(2) {
+    border-top: 3px solid #16a34a;
+}
+
+.wpss-summary-card:nth-child(3) {
+    border-top: 3px solid #d97706;
+}
+
+.wpss-summary-card:nth-child(4) {
+    border-top: 3px solid #dc2626;
+}
+
+.wpss-summary-card:nth-child(5) {
+    border-top: 3px solid #0284c7;
+}
+
+/* Tables */
+
+.wpss-dashboard .widefat {
+    margin: 0 0 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    border-spacing: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.wpss-dashboard .widefat th {
+    padding: 14px 16px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.wpss-dashboard .widefat td {
+    padding: 15px 16px;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.wpss-dashboard .widefat tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Status and priority badges */
 
 .wpss-status,
 .wpss-priority {
     display: inline-block;
-    padding: 4px 9px;
+    padding: 5px 10px;
     border-radius: 20px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
     line-height: 1.4;
+    white-space: nowrap;
 }
 
 .wpss-status-good {
-    color: #176b35;
-    background: #edfaef;
+    color: #166534;
+    background: #dcfce7;
 }
 
 .wpss-status-warning {
-    color: #8a4b08;
-    background: #fff5e5;
+    color: #92400e;
+    background: #fef3c7;
 }
 
 .wpss-status-error {
-    color: #b32d2e;
-    background: #fcf0f1;
+    color: #991b1b;
+    background: #fee2e2;
 }
 
 .wpss-status-info {
-    color: #135e96;
-    background: #e5f5fa;
+    color: #075985;
+    background: #e0f2fe;
 }
 
 .wpss-priority-high {
-    color: #b32d2e;
-    background: #fcf0f1;
+    color: #991b1b;
+    background: #fee2e2;
 }
 
 .wpss-priority-medium {
-    color: #8a4b08;
-    background: #fff5e5;
+    color: #92400e;
+    background: #fef3c7;
 }
 
 .wpss-priority-low {
-    color: #50575e;
-    background: #f0f0f1;
+    color: #475569;
+    background: #f1f5f9;
 }
 
-.wpss-dashboard .widefat {
-    margin-bottom: 25px;
+/* Export panel */
+
+.wpss-export-panel {
+    margin: 32px 0 20px;
+    padding: 24px 28px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-.wpss-dashboard .widefat th {
-    font-weight: 600;
+.wpss-export-panel h2 {
+    margin-top: 0;
+}
+
+.wpss-export-panel p {
+    max-width: 700px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.wpss-export-panel .button-primary {
+    padding: 4px 18px;
+    border-radius: 6px;
+}
+
+/* Footer disclaimer */
+
+.wpss-dashboard > .description {
+    margin: 20px 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Responsive layout */
+
+@media screen and (max-width: 1200px) {
+    .wpss-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media screen and (max-width: 782px) {
     .wpss-summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .wpss-header {
+        padding: 22px;
+    }
+
+    .wpss-dashboard .widefat {
+        display: block;
+        overflow-x: auto;
+    }
 }
 
 @media screen and (max-width: 480px) {
     .wpss-summary-grid {
         grid-template-columns: 1fr;
+    }
+
+    .wpss-header {
+        padding: 18px;
+    }
+
+    .wpss-header h1 {
+        font-size: 22px;
+    }
+
+    .wpss-export-panel {
+        padding: 18px;
     }
 }
