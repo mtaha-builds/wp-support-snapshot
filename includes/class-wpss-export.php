@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Generates privacy-safe diagnostic JSON reports.
+ * Generates privacy-conscious diagnostic JSON reports.
  */
 class WPSS_Export {
 
@@ -15,10 +15,12 @@ class WPSS_Export {
      */
     public static function handle_request() {
 
+        // Only administrators can export diagnostic reports.
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( 'You are not allowed to export this report.' );
         }
 
+        // Verify that the export request came from the WordPress admin.
         check_admin_referer( 'wpss_export_report' );
 
         $report = array_merge(
@@ -27,9 +29,18 @@ class WPSS_Export {
             WPSS_Security::get_report()
         );
 
+        if ( ! is_array( $report ) ) {
+            wp_die( 'Unable to retrieve diagnostic information.' );
+        }
+
         $safe_report = array();
 
         foreach ( $report as $item ) {
+
+            // Ignore malformed diagnostic entries.
+            if ( ! is_array( $item ) ) {
+                continue;
+            }
 
             if (
                 ! isset( $item['label'], $item['value'], $item['status'] )
@@ -42,6 +53,7 @@ class WPSS_Export {
 
             $status = sanitize_key( (string) $item['status'] );
 
+            // Only allow recognized diagnostic statuses.
             if ( ! in_array(
                 $status,
                 array( 'info', 'good', 'warning', 'error' ),
@@ -77,6 +89,7 @@ class WPSS_Export {
             wp_die( 'Unable to generate the diagnostic report.' );
         }
 
+        // Prevent browsers and proxies from caching the report.
         nocache_headers();
 
         header( 'Content-Type: application/json; charset=utf-8' );
