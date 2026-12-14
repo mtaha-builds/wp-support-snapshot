@@ -57,7 +57,6 @@ function wpss_enqueue_admin_styles( $hook ) {
 }
 add_action( 'admin_enqueue_scripts', 'wpss_enqueue_admin_styles' );
 
-
 /**
  * Register the secure report export action.
  */
@@ -81,47 +80,62 @@ function wpss_render_dashboard() {
         WPSS_Security::get_report()
     );
 
-    // Calculate diagnostic summary counts.
     $summary = WPSS_Summary::get_counts( $report );
 
-    // Generate recommendations from diagnostic results.
     $recommendations = WPSS_Recommendations::get_recommendations( $report );
     ?>
 
-    <div class="wrap">
+    <div class="wrap wpss-dashboard">
 
-        <h1>WP Support Snapshot</h1>
+        <div class="wpss-header">
+            <div>
+                <h1>WP Support Snapshot</h1>
+                <p>
+                    WordPress environment health and diagnostic overview.
+                </p>
+            </div>
+        </div>
 
-        <p>
-            WordPress environment and configuration diagnostic report.
-        </p>
+        <h2>Site Overview</h2>
 
-        <h2>Diagnostic Summary</h2>
+        <div class="wpss-summary-grid">
 
-        <table class="widefat striped">
-            <tbody>
-                <tr>
-                    <th>Total Checks</th>
-                    <td><?php echo esc_html( $summary['total'] ); ?></td>
-                </tr>
-                <tr>
-                    <th>Good</th>
-                    <td><?php echo esc_html( $summary['good'] ); ?></td>
-                </tr>
-                <tr>
-                    <th>Warnings</th>
-                    <td><?php echo esc_html( $summary['warning'] ); ?></td>
-                </tr>
-                <tr>
-                    <th>Errors</th>
-                    <td><?php echo esc_html( $summary['error'] ); ?></td>
-                </tr>
-                <tr>
-                    <th>Information</th>
-                    <td><?php echo esc_html( $summary['info'] ); ?></td>
-                </tr>
-            </tbody>
-        </table>
+            <div class="wpss-summary-card">
+                <h3>Total Checks</h3>
+                <p class="wpss-summary-number">
+                    <?php echo esc_html( $summary['total'] ); ?>
+                </p>
+            </div>
+
+            <div class="wpss-summary-card">
+                <h3>Good</h3>
+                <p class="wpss-summary-number">
+                    <?php echo esc_html( $summary['good'] ); ?>
+                </p>
+            </div>
+
+            <div class="wpss-summary-card">
+                <h3>Warnings</h3>
+                <p class="wpss-summary-number">
+                    <?php echo esc_html( $summary['warning'] ); ?>
+                </p>
+            </div>
+
+            <div class="wpss-summary-card">
+                <h3>Errors</h3>
+                <p class="wpss-summary-number">
+                    <?php echo esc_html( $summary['error'] ); ?>
+                </p>
+            </div>
+
+            <div class="wpss-summary-card">
+                <h3>Information</h3>
+                <p class="wpss-summary-number">
+                    <?php echo esc_html( $summary['info'] ); ?>
+                </p>
+            </div>
+
+        </div>
 
         <h2>Diagnostic Results</h2>
 
@@ -140,6 +154,18 @@ function wpss_render_dashboard() {
 
                 <?php foreach ( $report as $item ) : ?>
 
+                    <?php
+                    $status_class = 'wpss-status-info';
+
+                    if ( 'good' === $item['status'] ) {
+                        $status_class = 'wpss-status-good';
+                    } elseif ( 'warning' === $item['status'] ) {
+                        $status_class = 'wpss-status-warning';
+                    } elseif ( 'error' === $item['status'] ) {
+                        $status_class = 'wpss-status-error';
+                    }
+                    ?>
+
                     <tr>
                         <td>
                             <?php echo esc_html( $item['label'] ); ?>
@@ -150,7 +176,9 @@ function wpss_render_dashboard() {
                         </td>
 
                         <td>
-                            <?php echo esc_html( ucfirst( $item['status'] ) ); ?>
+                            <span class="wpss-status <?php echo esc_attr( $status_class ); ?>">
+                                <?php echo esc_html( ucfirst( $item['status'] ) ); ?>
+                            </span>
                         </td>
 
                         <td>
@@ -187,6 +215,16 @@ function wpss_render_dashboard() {
 
                 <?php foreach ( $recommendations as $recommendation ) : ?>
 
+                    <?php
+                    $priority_class = 'wpss-priority-low';
+
+                    if ( 'high' === $recommendation['priority'] ) {
+                        $priority_class = 'wpss-priority-high';
+                    } elseif ( 'medium' === $recommendation['priority'] ) {
+                        $priority_class = 'wpss-priority-medium';
+                    }
+                    ?>
+
                     <tr>
                         <td>
                             <?php echo esc_html( $recommendation['diagnostic'] ); ?>
@@ -197,7 +235,9 @@ function wpss_render_dashboard() {
                         </td>
 
                         <td>
-                            <?php echo esc_html( ucfirst( $recommendation['priority'] ) ); ?>
+                            <span class="wpss-priority <?php echo esc_attr( $priority_class ); ?>">
+                                <?php echo esc_html( ucfirst( $recommendation['priority'] ) ); ?>
+                            </span>
                         </td>
 
                         <td>
@@ -211,40 +251,40 @@ function wpss_render_dashboard() {
 
         </table>
 
-        <hr>
+        <div class="wpss-export-panel">
 
-        <h2>Export Diagnostic Report</h2>
+            <h2>Export Diagnostic Report</h2>
 
-        <p>
-            Download a JSON report containing the collected diagnostic
-            information. Sensitive credentials and arbitrary website
-            options are not included.
-        </p>
+            <p>
+                Download a JSON report containing the collected diagnostic
+                information. Sensitive credentials and arbitrary website
+                options are not included.
+            </p>
 
-        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 
-            <input
-                type="hidden"
-                name="action"
-                value="wpss_export_report"
-            >
+                <input
+                    type="hidden"
+                    name="action"
+                    value="wpss_export_report"
+                >
 
-            <?php wp_nonce_field( 'wpss_export_report' ); ?>
+                <?php wp_nonce_field( 'wpss_export_report' ); ?>
 
-            <?php submit_button(
-                'Download Diagnostic Report',
-                'primary',
-                'submit',
-                false
-            ); ?>
+                <?php submit_button(
+                    'Download Diagnostic Report',
+                    'primary',
+                    'submit',
+                    false
+                ); ?>
 
-        </form>
+            </form>
 
-        <p>
-            <em>
-                These checks provide configuration indicators and
-                do not constitute a complete security audit.
-            </em>
+        </div>
+
+        <p class="description">
+            These checks provide configuration indicators and do not
+            constitute a complete security audit.
         </p>
 
     </div>
