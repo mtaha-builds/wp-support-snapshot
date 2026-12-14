@@ -40,6 +40,25 @@ function wpss_register_admin_menu() {
 add_action( 'admin_menu', 'wpss_register_admin_menu' );
 
 /**
+ * Load dashboard styles.
+ */
+function wpss_enqueue_admin_styles( $hook ) {
+
+    if ( 'toplevel_page_wp-support-snapshot' !== $hook ) {
+        return;
+    }
+
+    wp_enqueue_style(
+        'wpss-admin',
+        plugin_dir_url( __FILE__ ) . 'assets/css/admin.css',
+        array(),
+        '1.0.1'
+    );
+}
+add_action( 'admin_enqueue_scripts', 'wpss_enqueue_admin_styles' );
+
+
+/**
  * Register the secure report export action.
  */
 add_action(
